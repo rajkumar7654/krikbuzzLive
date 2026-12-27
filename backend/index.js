@@ -7,7 +7,9 @@ const __dirname = dirname(__filename);
 
 const envPath = join(__dirname, '.env');
 console.log('Loading env from:', envPath);
-dotenv.config({ path: envPath });
+const result = dotenv.config({ path: envPath });
+console.log('Dotenv config result:', result);
+console.log('DATABASE_URL from process.env:', process.env.DATABASE_URL);
 
 if (!process.env.DATABASE_URL) {
   console.error('DATABASE_URL not set in environment variables');
@@ -40,6 +42,7 @@ console.log('DATABASE_URL loaded:', process.env.DATABASE_URL ? 'YES' : 'NO');
 import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import cors from 'cors';
 import { initDb } from './db.js';
 import authRoutes from './routes/auth.js';
 import matchRoutes from './routes/matches.js';
@@ -55,6 +58,23 @@ app.set('view engine', 'ejs');
 app.set('views', join(__dirname, 'views'));
 
 app.use(express.static(join(__dirname, '../frontend/dist')));
+
+// CORS configuration
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'https://krikbuzz-live-coral-pi.vercel.app'
+];
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true
+}));
 
 app.use(helmet());
 app.use(express.json({ limit: '10kb' }));
