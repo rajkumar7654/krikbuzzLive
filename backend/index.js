@@ -63,7 +63,8 @@ app.use(express.static(join(__dirname, '../frontend/dist')));
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
-  'https://krikbuzz-live-coral-pi.vercel.app'
+  'https://krikbuzz-live-coral-pi.vercel.app',
+  'https://krikbuzz-live-steel-nine.vercel.app'
 ];
 app.use(cors({
   origin: function (origin, callback) {
