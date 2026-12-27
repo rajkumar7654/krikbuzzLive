@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { Circle, Users, MessageSquare, Trophy, Zap, Mic, LogIn, UserPlus } from 'lucide-react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:3000/ws';
+
 function App() {
   const [matchId, setMatchId] = useState('demo');
   const [score, setScore] = useState(null);
@@ -51,7 +54,7 @@ function App() {
       return;
     }
 
-    const websocket = new WebSocket(`ws://localhost:3000/ws?matchId=${matchId}`);
+    const websocket = new WebSocket(`${WS_URL}?matchId=${matchId}`);
     wsRef.current = websocket;
 
     websocket.onopen = () => {
@@ -157,7 +160,7 @@ function App() {
 
   useEffect(() => {
     if (token) {
-      fetch('http://localhost:3000/api/auth/me', {
+      fetch(`${API_URL.replace('/api', '')}/api/auth/me`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
         .then(res => res.json())
@@ -169,7 +172,7 @@ function App() {
   useEffect(() => {
     const fetchLeaderboard = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/matches/${matchId}/leaderboard`);
+        const res = await fetch(`${API_URL}/matches/${matchId}/leaderboard`);
         const data = await res.json();
         setLeaderboard(data.leaderboard || []);
       } catch (error) {
@@ -184,7 +187,7 @@ function App() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/matches/${matchId}/stats`);
+        const res = await fetch(`${API_URL}/matches/${matchId}/stats`);
         const data = await res.json();
         setStats(data);
       } catch (error) {
@@ -199,7 +202,7 @@ function App() {
   useEffect(() => {
     const fetchMatchInfo = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/matches/${matchId}`);
+        const res = await fetch(`${API_URL}/matches/${matchId}`);
         const data = await res.json();
         console.log('Match info:', data);
         if (data.match) {
@@ -225,7 +228,7 @@ function App() {
   useEffect(() => {
     const fetchChatHistory = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/matches/${matchId}/chat`);
+        const res = await fetch(`${API_URL}/matches/${matchId}/chat`);
         const data = await res.json();
         if (data.messages) {
           setChat(data.messages);
@@ -410,7 +413,7 @@ function App() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:3000/api/auth/login', {
+      const res = await fetch(`${API_URL.replace('/api', '')}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(loginForm)
@@ -434,7 +437,7 @@ function App() {
   const handleSignup = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:3000/api/auth/signup', {
+      const res = await fetch(`${API_URL.replace('/api', '')}/api/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(signupForm)
@@ -474,7 +477,7 @@ function App() {
 
       console.log('Submitting prediction:', { currentOver, currentInnings, predictionBucket });
 
-      const res = await fetch(`http://localhost:3000/api/matches/${matchId}/predictions`, {
+      const res = await fetch(`${API_URL}/matches/${matchId}/predictions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
